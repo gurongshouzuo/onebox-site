@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="OneBox 万宝盒 — 开源安卓 AI 智能体 & 工具箱。AI 助手驱动 90+ 工具，107 个功能模块，100+ 文件格式打开，端侧离线 AI。大学生成长实验室推荐子站。" />
+<link rel="icon" href="data:," />
+<title>OneBox 万宝盒 · 大学生成长实验室推荐子站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f4efe3; --surface:#fffcf4; --ink:#1a2332; --ink-soft:#4c586e;
+    --line:#e0d7c2; --line-strong:#c9bc9c;
+    --blue:#4a75e5; --blue-deep:#345fc4; --blue-soft:#e4ebfc;
+    --gold:#d4a858; --gold-deep:#a67c2e; --gold-soft:#f6ead2;
+    --logo-navy:#0e376b; --navy:#0a1c3a; --green:#2e9e6b;
+    --grid:rgba(26,35,50,.05);
+    --shadow:0 1px 2px rgba(26,35,50,.05),0 12px 32px -20px rgba(26,35,50,.3);
+    --radius:18px;
+    --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --serif:"Noto Serif SC","Songti SC","SimSun",serif;
+    --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1830; --surface:#142242; --ink:#edf1f8; --ink-soft:#a9b6cf;
+      --line:#26365c; --line-strong:#3a4f7d;
+      --blue:#7ea2f0; --blue-deep:#a9c0f6; --blue-soft:#1d3060;
+      --gold:#e2bc76; --gold-deep:#e2bc76; --gold-soft:#3a2f16;
+      --navy:#060f22; --green:#4cc38a; --grid:rgba(237,241,248,.05);
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -20px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.7;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  a{color:var(--blue-deep)}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  .mono{font-family:var(--mono)}
+
+  /* top bar */
+  .topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;gap:14px;min-height:56px}
+  .back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 6px;
+    color:var(--ink);text-decoration:none;font-weight:700;font-family:var(--serif);font-size:16px}
+  .back svg{flex:none}
+  .topbar .tag{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+    color:var(--gold-deep);border:1px solid var(--line-strong);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  @media(max-width:560px){.topbar .tag{display:none}}
+
+  /* hero */
+  .hero{background:var(--navy);color:#eef2fa;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(238,242,250,.05) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(238,242,250,.05) 1px,transparent 1px);
+    background-size:44px 44px}
+  .hero .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:44px;
+    padding:64px 20px 56px;align-items:center}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--gold);margin:0 0 14px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(38px,6vw,58px);line-height:1.15;margin:0 0 8px}
+  h1 .en{color:var(--gold)}
+  .claim{font-size:clamp(17px,2.4vw,20px);color:#c8d4ec;margin:0 0 28px;max-width:30em}
+  .claim strong{color:#fff}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:36px}
+  .btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;
+    font-weight:700;font-size:16px;text-decoration:none;border:1.5px solid transparent}
+  .btn-gold{background:var(--gold);color:#231a05}
+  .btn-gold:hover{background:#e2bc76}
+  .btn-ghost{border-color:#43598a;color:#eef2fa}
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+  .stats{display:flex;gap:0;border-top:1px solid #26365c;padding-top:20px;flex-wrap:wrap}
+  .stat{padding-right:28px;margin-right:28px;border-right:1px solid #26365c}
+  .stat:last-child{border-right:0;margin-right:0;padding-right:0}
+  .stat b{display:block;font-family:var(--mono);font-size:30px;font-weight:600;color:#fff;line-height:1.1}
+  .stat span{font-size:13px;color:#93a5c8}
+
+  /* phone illustration */
+  .phone-col{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .phone{width:min(270px,78vw);aspect-ratio:9/18.6;background:#0e2145;border:1.5px solid #2c4472;
+    border-radius:36px;padding:16px 14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.7);position:relative}
+  .phone::before{content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);
+    width:74px;height:5px;border-radius:3px;background:#2c4472}
+  .ph-head{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 12px}
+  .ph-head b{font-family:var(--serif);font-size:17px;color:#fff}
+  .ph-head span{font-family:var(--mono);font-size:10px;color:var(--gold);border:1px solid #43598a;
+    padding:2px 7px;border-radius:999px}
+  .chat{background:#16305e;border:1px solid #2c4472;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+  .chat p{margin:0;font-size:12.5px;line-height:1.55;color:#dbe5f7}
+  .chat p+p{margin-top:7px;padding-top:7px;border-top:1px dashed #2c4472;color:#a9c0f6}
+  .chat .who{font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:.1em}
+  .ph-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .ph-app{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#b9c8e4}
+  .ph-app i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;
+    background:#1d3060;border:1px solid #2c4472;color:#dbe5f7}
+  .ph-app.hot i{background:var(--gold-soft);border-color:var(--gold);color:#7a5a17}
+  .ph-cap{font-size:12px;color:#7e90b5;margin:0}
+
+  /* sections */
+  section{padding:56px 0 8px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+  .sec-no{font-family:var(--mono);font-size:12px;color:var(--gold-deep);letter-spacing:.14em}
+  h2{font-family:var(--serif);font-weight:900;font-size:clamp(24px,3.6vw,32px);margin:0}
+  .sec-sub{color:var(--ink-soft);margin:0 0 26px;max-width:44em}
+
+  .cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 20px;box-shadow:var(--shadow)}
+  .card .ic{width:44px;height:44px;border-radius:13px;background:var(--blue-soft);color:var(--blue-deep);
+    display:grid;place-items:center;margin-bottom:14px}
+  .card.gold .ic{background:var(--gold-soft);color:var(--gold-deep)}
+  .card h3{margin:0 0 6px;font-size:17px}
+  .card p{margin:0;color:var(--ink-soft);font-size:14.5px}
+
+  /* categories */
+  .filter{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+  .filter input{flex:1;min-width:200px;min-height:46px;border:1.5px solid var(--line-strong);
+    border-radius:999px;background:var(--surface);color:var(--ink);padding:10px 18px;
+    font-family:var(--sans);font-size:15px;outline:none}
+  .filter input:focus{border-color:var(--blue)}
+  .filter .count{font-family:var(--mono);font-size:12.5px;color:var(--ink-soft)}
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .cat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .cat .row{display:flex;align-items:center;gap:11px;margin-bottom:8px}
+  .cat .ic{width:38px;height:38px;flex:none;border-radius:11px;background:var(--gold-soft);
+    color:var(--gold-deep);display:grid;place-items:center}
+  .cat h3{margin:0;font-size:16.5px}
+  .cat p{margin:0;color:var(--ink-soft);font-size:14px}
+  .cat .ex{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+  .cat .ex span{font-size:12px;background:var(--blue-soft);color:var(--blue-deep);
+    border-radius:999px;padding:2px 10px}
+  .empty{display:none;text-align:center;color:var(--ink-soft);padding:34px 0}
+
+  /* scenarios */
+  .scenes{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+  .scene{display:grid;grid-template-columns:200px 1fr;gap:18px;padding:18px 22px;border-bottom:1px solid var(--line)}
+  .scene:last-child{border-bottom:0}
+  .scene b{font-family:var(--serif);font-size:16.5px}
+  .scene b small{display:block;font-family:var(--mono);font-weight:400;font-size:11px;
+    color:var(--gold-deep);letter-spacing:.1em;margin-top:2px}
+  .scene p{margin:0;color:var(--ink-soft);font-size:15px}
+  .scene p strong{color:var(--ink)}
+
+  /* download */
+  .dl{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .dl-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;display:flex;flex-direction:column;gap:6px}
+  .dl-card.primary{background:var(--navy);color:#eef2fa;border-color:var(--navy)}
+  .dl-card .k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--gold-deep)}
+  .dl-card.primary .k{color:var(--gold)}
+  .dl-card h3{margin:0;font-size:19px;font-family:var(--serif)}
+  .dl-card p{margin:0;color:var(--ink-soft);font-size:14.5px;flex:1}
+  .dl-card.primary p{color:#b9c8e4}
+  .dl-card .act{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn-sm{min-height:44px;padding:8px 18px;font-size:15px}
+  .btn-blue{background:var(--blue);color:#fff}
+  .btn-line{border-color:var(--line-strong);color:var(--ink);background:transparent;cursor:pointer;
+    font-family:var(--sans)}
+  .search-word{font-family:var(--serif);font-weight:900;font-size:22px;color:var(--ink)}
+  .stores{font-size:13.5px;color:var(--ink-soft)}
+
+  /* license */
+  .license{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px 28px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start}
+  .license .badge{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--gold-deep);
+    border:1.5px solid var(--gold);border-radius:12px;padding:12px 16px;text-align:center;line-height:1.5}
+  .license p{margin:0 0 8px;color:var(--ink-soft);font-size:15px}
+  .license p:last-child{margin-bottom:0}
+  .license strong{color:var(--ink)}
+
+  footer{margin-top:64px;border-top:1px solid var(--line);padding:30px 0 44px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+  footer .home{font-family:var(--serif);font-weight:700;color:var(--ink);text-decoration:none;
+    display:inline-flex;align-items:center;gap:6px;min-height:40px}
+  footer small{color:var(--ink-soft);font-size:13px}
+  footer .mono{margin-left:auto;font-size:12px;color:var(--ink-soft)}
+
+  @media(max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;gap:36px;padding:48px 20px}
+    .cards4{grid-template-columns:repeat(2,1fr)}
+    .cats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:600px){
+    .cards4,.cats,.dl{grid-template-columns:1fr}
+    .scene{grid-template-columns:1fr;gap:4px}
+    .license{grid-template-columns:1fr}
+    .stat{padding-right:18px;margin-right:18px}
+    .stat b{font-size:24px}
+    section{padding-top:42px}
+    footer .mono{margin-left:0}
+  }
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="back" href="https://gurongshouzuo.github.io/dxsczsys-main/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      大学生成长实验室
+    </a>
+    <span class="tag">工具箱实验台 · 推荐子站</span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">OPEN SOURCE · ANDROID AI TOOLBOX</p>
+      <h1><span class="en">OneBox</span> 万宝盒</h1>
+      <p class="claim">一个 App，装下整个工具箱。内置 AI 助手能直接<strong>驱动 90+ 应用内工具</strong>干活——你说一句话，它帮你压图、转格式、读文件。</p>
+      <div class="cta">
+        <a class="btn btn-gold" href="https://github.com/wangzhishou/OneBox/releases" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
+          GitHub 下载
+        </a>
+        <a class="btn btn-ghost" href="https://www.wanbaohe.com" target="_blank" rel="noopener">官方网站</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>90+</b><span>AI 可驱动工具</span></div>
+        <div class="stat"><b>107</b><span>功能模块</span></div>
+        <div class="stat"><b>100+</b><span>文件格式打开</span></div>
+      </div>
+    </div>
+    <div class="phone-col" aria-hidden="true">
+      <div class="phone">
+        <div class="ph-head"><b>万宝盒</b><span>AI 助手</span></div>
+        <div class="chat">
+          <p><span class="who">你</span><br>把这张证件照换成蓝底，再压到 200KB 以内</p>
+          <p><span class="who">ONEBOX</span><br>已调用「证件照」+「图片压缩」，处理完成 ✓</p>
+        </div>
+        <div class="ph-grid" id="phGrid"></div>
+      </div>
+      <p class="ph-cap">界面示意，非真实截图</p>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section id="why">
+    <div class="sec-head"><span class="sec-no">01 / WHY</span><h2>为什么值得装</h2></div>
+    <p class="sec-sub">手机里塞满了「用一次就删」的小工具。万宝盒把它们收进一个盒子，还配了一个能替你操作工具的 AI。</p>
+    <div class="cards4">
+      <div class="card gold">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></div>
+        <h3>AI 智能体驱动工具</h3>
+        <p>不用自己翻菜单找功能。对 AI 助手说清需求，它调用盒子里的 90+ 工具直接把活干完。</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V4m4 3V4m-4 16v-3m4 3v-3M7 10H4m3 4H4m16-4h-3m3 4h-3"/></svg></div>
+        <h3>端侧离线 AI</h3>
+        <p>AI 跑在手机本地：离线聊天、离线翻译、拍照读字，没网也能用，内容不出设备。</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div>
+        <h3>100+ 格式直接打开</h3>
+        <p>文档、表格、压缩包、音视频……群里发来的陌生格式，不用再到处找 App 打开。</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3m-3.5 3.5 3 3"/></svg></div>
+        <h3>自带 Key，免费使用</h3>
+        <p>开源免费。云端 AI 填自己的 API Key 就能用，不绑订阅、不看广告解锁功能。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="sec-head"><span class="sec-no">02 / TOOLBOX</span><h2>盒子里有什么</h2></div>
+    <p class="sec-sub">107 个功能模块，按十二大类收好。输入关键词，看看你要的工具在不在盒子里。</p>
+    <div class="filter">
+      <input id="q" type="search" placeholder="搜工具：比如「证件照」「压缩」「二维码」" aria-label="搜索功能分类" />
+      <span class="count" id="count"></span>
+    </div>
+    <div class="cats" id="cats"></div>
+    <p class="empty" id="empty">没搜到这个词——换个说法试试，或者直接装上让 AI 助手帮你找。</p>
+  </section>
+
+  <section id="students">
+    <div class="sec-head"><span class="sec-no">03 / FOR STUDENTS</span><h2>大学生可以这样用</h2></div>
+    <p class="sec-sub">实验室的判断标准很简单：能不能少装几个 App、少求几次人。下面这些场景，它都接得住。</p>
+    <div class="scenes">
+      <div class="scene">
+        <b>备考资料处理<small>EXAM PREP</small></b>
+        <p>老师发的课件、扫描版真题、同学共享的压缩包——<strong>100+ 格式直接打开</strong>，拍照读字把纸质题转成文字，整理错题不用手抄。</p>
+      </div>
+      <div class="scene">
+        <b>证件照<small>ID PHOTO</small></b>
+        <p>四六级、考研报名、简历照片要不同底色和尺寸。<strong>水印与证件照工具</strong>在手机上就能换底、裁尺寸，不用跑照相馆。</p>
+      </div>
+      <div class="scene">
+        <b>PDF 与文档<small>DOCUMENTS</small></b>
+        <p>作业、实验报告、社团策划——<strong>文档文本 + 转换压缩</strong>搞定格式互转和体积压缩，交作业前最后一公里不卡壳。</p>
+      </div>
+      <div class="scene">
+        <b>翻译与读文献<small>TRANSLATE</small></b>
+        <p>端侧 AI <strong>离线翻译</strong>，地铁里没信号也能查；拍照读字对着英文教材一拍，整段文字就出来了。</p>
+      </div>
+      <div class="scene">
+        <b>记账与待办<small>DAILY LIFE</small></b>
+        <p><strong>生活效率</strong>类工具收着记账、待办这些日常小事，和工具箱住在同一个 App 里，打开一次全办了。</p>
+      </div>
+      <div class="scene">
+        <b>扫码与测量<small>CAMPUS</small></b>
+        <p>宿舍布置量尺寸、活动签到扫码、快递单号识别——<strong>扫描二维码 + 测量工具</strong>，校园里的小麻烦随手解决。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="sec-head"><span class="sec-no">04 / DOWNLOAD</span><h2>下载方式</h2></div>
+    <p class="sec-sub">安卓 App，四条路都能装。想第一时间拿到新版走 GitHub，图省事走应用商店。</p>
+    <div class="dl">
+      <div class="dl-card primary">
+        <span class="k">RECOMMENDED · 最新版</span>
+        <h3>GitHub Releases</h3>
+        <p>开源仓库的正式发布页，版本最新、更新日志透明。下载 APK 后按系统提示安装即可。</p>
+        <div class="act">
+          <a class="btn btn-gold btn-sm" href="https://github.com/wangzhishou/OneBox/releases" target="_blank" rel="noopener">前往下载</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/wangzhishou/OneBox" target="_blank" rel="noopener">查看源码</a>
+        </div>
+      </div>
+      <div class="dl-card">
+        <span class="k">国内应用商店</span>
+        <h3>搜「<span class="search-word">万宝盒</span>」</h3>
+        <p class="stores">小米应用商店 · 应用宝 · OPPO 软件商店 · vivo 应用商店 · 华为应用市场，均已上架。</p>
+        <div class="act">
+          <button class="btn btn-line btn-sm" id="copyBtn" type="button">复制搜索词「万宝盒」</button>
+        </div>
+      </div>
+      <div class="dl-card">
+        <span class="k">GOOGLE PLAY</span>
+        <h3>Google Play</h3>
+        <p>能访问 Google Play 的同学，在商店里搜索 OneBox / 万宝盒即可安装，自动更新最省心。</p>
+      </div>
+      <div class="dl-card">
+        <span class="k">OFFICIAL SITE</span>
+        <h3>官方网站</h3>
+        <p>作者的官网有完整介绍与下载入口，两个域名都可以：</p>
+        <div class="act">
+          <a class="btn btn-blue btn-sm" href="https://www.wanbaohe.com" target="_blank" rel="noopener">wanbaohe.com</a>
+          <a class="btn btn-line btn-sm" href="https://www.oneboxable.com" target="_blank" rel="noopener">oneboxable.com</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="license">
+    <div class="sec-head"><span class="sec-no">05 / OPEN SOURCE</span><h2>开源与许可</h2></div>
+    <div class="license">
+      <div class="badge">Apache<br>License 2.0</div>
+      <div>
+        <p><strong>OneBox（万宝盒）</strong>是开发者 <strong>wangzhishou</strong> 的开源项目，源码在
+          <a href="https://github.com/wangzhishou/OneBox" target="_blank" rel="noopener">github.com/wangzhishou/OneBox</a>，
+          以 Apache License 2.0 协议发布——可以自由使用、修改和分发，保留版权与许可声明即可。</p>
+        <p>本站是<strong>大学生成长实验室的推荐子站</strong>，不是 OneBox 官方站；介绍内容整理自项目公开信息，下载请认准上方官方渠道。觉得好用，去仓库给作者点个 Star。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="home" href="https://gurongshouzuo.github.io/dxsczsys-main/">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      回到大学生成长实验室主站
+    </a>
+    <small>成长是做实验，不是听道理。</small>
+    <span class="mono">onebox.dxsczsys.com</span>
+  </div>
+</footer>
+
+<script>
+var ICONS = {
+  ai:'<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/>',
+  img:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/>',
+  filter:'<path d="M4 5h16M7 12h10M10 19h4"/>',
+  convert:'<path d="M4 8h13m0 0-3.5-3.5M17 8l-3.5 3.5M20 16H7m0 0 3.5 3.5M7 16l3.5-3.5"/>',
+  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 17c.8-1.8 2-2.6 3.5-2.6s2.7.8 3.5 2.6M15.5 9.5h3M15.5 13h3"/>',
+  scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
+  ruler:'<rect x="3" y="9" width="18" height="7" rx="1.5"/><path d="M7 9v3M11 9v3.5M15 9v3M19 9v3.5"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15.5v2"/>',
+  life:'<path d="M5 4h14a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+  game:'<rect x="3" y="8" width="18" height="9" rx="4.5"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.2" cy="14" r=".6" fill="currentColor"/>',
+  file:'<path d="M3 8a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
+};
+function icon(name, size){
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[name]+'</svg>';
+}
+
+var CATS = [
+  {icon:'ai', name:'AI 与助手', desc:'盒子的「大脑」：AI 助手对话办事，端侧模型离线运行。', ex:['AI 助手','离线聊天','离线翻译','拍照读字']},
+  {icon:'img', name:'图片编辑', desc:'日常修图不用再开专业软件，随手裁、拼、调。', ex:['裁剪拼接','尺寸调整','格式转换']},
+  {icon:'filter', name:'滤镜特效', desc:'给照片加氛围：滤镜、特效一键套用。', ex:['滤镜','特效','风格化']},
+  {icon:'convert', name:'转换与压缩', desc:'格式互转、体积压缩，交作业发文件前先过一遍。', ex:['格式转换','图片压缩','文件压缩']},
+  {icon:'doc', name:'文档与文本', desc:'文档查看编辑、文本处理，课件和报告都接得住。', ex:['文档查看','文本处理','PDF']},
+  {icon:'id', name:'水印与证件照', desc:'报名、简历用的证件照自己做，水印随手加。', ex:['证件照','换底色','加水印']},
+  {icon:'scan', name:'扫描与二维码', desc:'扫码、生成二维码、文档扫描，校园日常高频。', ex:['扫一扫','二维码生成','文档扫描']},
+  {icon:'ruler', name:'测量工具', desc:'量长度、测角度，宿舍布置和实验课都用得上。', ex:['长度测量','水平仪','角度']},
+  {icon:'lock', name:'安全与加密', desc:'文件加密、隐私保护，重要资料自己上锁。', ex:['文件加密','密码工具']},
+  {icon:'life', name:'生活效率', desc:'记账、待办等日常小事，和工具箱住在一起。', ex:['记账','待办','日常工具']},
+  {icon:'game', name:'游戏', desc:'学累了也有得玩，盒子里还收着小游戏。', ex:['小游戏','休闲娱乐']},
+  {icon:'file', name:'文件与媒体', desc:'100+ 格式打开，音视频和文件统一管理。', ex:['文件管理','音视频','格式打开']}
+];
+
+var catsEl = document.getElementById('cats');
+var countEl = document.getElementById('count');
+var emptyEl = document.getElementById('empty');
+
+function renderCats(list){
+  catsEl.innerHTML = list.map(function(c){
+    return '<div class="cat"><div class="row"><div class="ic">'+icon(c.icon,20)+'</div><h3>'+c.name+'</h3></div>'
+      + '<p>'+c.desc+'</p><div class="ex">'
+      + c.ex.map(function(e){ return '<span>'+e+'</span>'; }).join('')
+      + '</div></div>';
+  }).join('');
+  countEl.textContent = list.length + ' / ' + CATS.length + ' 类';
+  emptyEl.style.display = list.length ? 'none' : 'block';
+}
+renderCats(CATS);
+
+document.getElementById('q').addEventListener('input', function(e){
+  var q = e.target.value.trim().toLowerCase();
+  if(!q){ renderCats(CATS); return; }
+  renderCats(CATS.filter(function(c){
+    return (c.name + c.desc + c.ex.join(' ')).toLowerCase().indexOf(q) !== -1;
+  }));
+});
+
+/* phone illustration grid */
+var PH = [
+  ['ai','AI助手',1],['img','图片'],['doc','文档'],['scan','扫码'],
+  ['id','证件照'],['convert','转换'],['lock','加密'],['life','记账'],
+  ['filter','滤镜'],['ruler','测量'],['file','文件'],['game','游戏']
+];
+document.getElementById('phGrid').innerHTML = PH.map(function(p){
+  return '<div class="ph-app'+(p[2]?' hot':'')+'"><i>'+icon(p[0],19)+'</i>'+p[1]+'</div>';
+}).join('');
+
+/* copy search word */
+var copyBtn = document.getElementById('copyBtn');
+copyBtn.addEventListener('click', function(){
+  function done(){ copyBtn.textContent = '已复制，去应用商店粘贴搜索'; 
+    setTimeout(function(){ copyBtn.textContent = '复制搜索词「万宝盒」'; }, 2600); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText('万宝盒').then(done, done);
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = '万宝盒'; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); done();
+  }
+});
+</script>
+</body>
+</html>
