@@ -37,7 +37,7 @@
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;overflow-x:clip;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   a{color:var(--blue-deep)}
   .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
@@ -142,7 +142,7 @@
   .field select,.field textarea{
     min-height:46px;border:1.5px solid var(--line-strong);border-radius:var(--r-in);
     background:var(--surface);color:var(--ink);padding:10px 14px;font-size:15.5px;
-    font-family:var(--sans);outline:none;width:100%}
+    font-family:var(--sans);outline:none;width:100%;min-width:0}
   .field textarea{min-height:110px;resize:vertical;line-height:1.6}
   .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
   .field input[type=range]{width:100%;accent-color:var(--gold-deep);min-height:32px}
@@ -150,6 +150,7 @@
     border-radius:var(--r-in);background:var(--surface);padding:4px;cursor:pointer}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid2>*,.grid3>*{min-width:0}
   @media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
   .row-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
   .out{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-in);
@@ -162,7 +163,7 @@
   .checkrow{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:6px}
   .checkrow label{display:inline-flex;align-items:center;gap:7px;font-size:14.5px;min-height:36px;cursor:pointer}
   .checkrow input{width:18px;height:18px;accent-color:var(--gold-deep)}
-  .seg{display:inline-flex;border:1.5px solid var(--line-strong);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+  .seg{display:inline-flex;max-width:100%;border:1.5px solid var(--line-strong);border-radius:999px;overflow:hidden;flex-wrap:wrap}
   .seg button{min-height:42px;padding:7px 16px;border:0;background:var(--surface);color:var(--ink-soft);
     font-size:14px;font-weight:700}
   .seg button.on{background:var(--navy);color:#fff}
@@ -202,7 +203,7 @@
   .tool-card.hot .ic{background:var(--gold-soft);color:var(--gold-deep)}
   .tool-card h3{margin:0 0 4px;font-size:16px;line-height:1.35}
   .tool-card p{margin:0;color:var(--ink-soft);font-size:13.5px;line-height:1.55;flex:1}
-  .tool-card .meta{display:flex;align-items:center;gap:8px;margin-top:14px}
+  .tool-card .meta{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
   .tag-pill{font-size:11.5px;background:var(--blue-soft);color:var(--blue-deep);
     border-radius:999px;padding:2px 10px;font-weight:700}
   .tool-card .go{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--gold-deep);
@@ -270,10 +271,14 @@
     padding:14px;text-align:center}
   .stat-cell b{display:block;font-family:var(--mono);font-size:24px;line-height:1.2}
   .stat-cell span{font-size:12.5px;color:var(--ink-soft)}
-  .drop{border:2px dashed var(--line-strong);border-radius:var(--r-in);padding:26px 16px;
-    text-align:center;color:var(--ink-soft);cursor:pointer;background:var(--surface-2)}
+  /* 上传区是 <label>，默认行内元素：必须块级化，否则虚线边框/内边距
+     会在手机上按行碎裂、溢出面板、文字截断（证件照/压缩/转换/ASCII 共用） */
+  .drop{display:block;width:100%;max-width:100%;border:2px dashed var(--line-strong);
+    border-radius:var(--r-in);padding:26px 16px;text-align:center;color:var(--ink-soft);
+    cursor:pointer;background:var(--surface-2);overflow-wrap:break-word;line-height:1.7}
   .drop strong{color:var(--ink)}
   .drop input{display:none}
+  @media(max-width:560px){.drop{padding:22px 14px}}
   .preview-img{max-width:100%;max-height:340px;border-radius:var(--r-in);display:block;margin:16px auto 0;
     outline:1px solid rgba(0,0,0,.1);outline-offset:-1px}
   .swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -285,9 +290,9 @@
   .ascii-out{font-family:var(--mono);font-size:8px;line-height:1.05;white-space:pre;overflow:auto;
     background:#101623;color:#d7e3f8;border-radius:var(--r-in);padding:14px;margin-top:16px;max-height:420px}
   .id-stage{display:flex;justify-content:center;margin-top:16px}
-  .id-frame{position:relative;overflow:hidden;border-radius:8px;border:1.5px solid var(--line-strong);
+  .id-frame{position:relative;max-width:100%;overflow:hidden;border-radius:8px;border:1.5px solid var(--line-strong);
     touch-action:none;cursor:grab;background:#fff}
-  .id-frame canvas{display:block}
+  .id-frame canvas{display:block;max-width:100%}
   .wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
   .wheel-wrap canvas{max-width:min(340px,84vw);height:auto}
   .dice-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:18px}
@@ -298,7 +303,7 @@
   .ruler-h{position:relative;height:44px;border-bottom:2px solid var(--ink-soft)}
   .ruler-h i{position:absolute;bottom:0;width:1.5px;background:var(--ink-soft)}
   .ruler-h span{position:absolute;top:0;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;color:var(--ink-soft)}
-  .card-cal{height:54px;border:2px dashed var(--gold-deep);border-radius:8px;margin-top:14px;
+  .card-cal{height:54px;max-width:100%;border:2px dashed var(--gold-deep);border-radius:8px;margin-top:14px;
     display:grid;place-items:center;color:var(--gold-deep);font-size:13px;font-weight:700;background:var(--gold-soft)}
   .count-big{font-family:var(--mono);font-size:clamp(30px,7vw,46px);font-weight:600;text-align:center;margin:8px 0 0;line-height:1.25}
   .count-sub{text-align:center;color:var(--ink-soft);margin:2px 0 0}
@@ -314,7 +319,7 @@
     display:grid;grid-template-columns:repeat(4,1fr);gap:10px;aspect-ratio:1}
   @media (prefers-color-scheme: dark){.board{background:#26365c}}
   .tile{border-radius:10px;display:grid;place-items:center;font-family:var(--mono);font-weight:600;
-    font-size:clamp(20px,6vw,30px);background:rgba(255,252,244,.35);color:#5b4a26;min-height:0}
+    font-size:clamp(20px,6vw,30px);background:rgba(255,252,244,.35);color:#5b4a26;min-height:0;min-width:0}
   .tile[data-v="2"]{background:#f3e9d2}.tile[data-v="4"]{background:#eedcB4}
   .tile[data-v="8"]{background:#f2b179;color:#fff}.tile[data-v="16"]{background:#f59563;color:#fff}
   .tile[data-v="32"]{background:#f67c5f;color:#fff}.tile[data-v="64"]{background:#f65e3b;color:#fff}
@@ -361,6 +366,8 @@
     .toolbar{top:66px;padding:12px}
     .chip{min-height:40px}
     .hero-search{gap:8px}
+    .seg{display:flex;width:100%;border-radius:16px}
+    .seg button{flex:1 1 auto;min-width:0;padding:7px 6px}
     .hero-search .btn{padding:10px 16px}
   }
 
@@ -1553,6 +1560,8 @@ INIT.idphoto = function(){
     return {mmW:p[0], mmH:p[1], pxW:Math.round(p[0]/25.4*300), pxH:Math.round(p[1]/25.4*300)};
   }
   function layout(){
+    var stageW = canvas.parentElement.parentElement.clientWidth;
+    if(stageW) frameW = Math.max(200, Math.min(260, stageW));
     var s = spec();
     frameH = Math.round(frameW * s.mmH / s.mmW);
     canvas.width = frameW*2; canvas.height = frameH*2;
