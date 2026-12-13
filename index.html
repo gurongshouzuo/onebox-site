@@ -271,14 +271,21 @@
     padding:14px;text-align:center}
   .stat-cell b{display:block;font-family:var(--mono);font-size:24px;line-height:1.2}
   .stat-cell span{font-size:12.5px;color:var(--ink-soft)}
-  /* 上传区是 <label>，默认行内元素：必须块级化，否则虚线边框/内边距
-     会在手机上按行碎裂、溢出面板、文字截断（证件照/压缩/转换/ASCII 共用） */
-  .drop{display:block;width:100%;max-width:100%;border:2px dashed var(--line-strong);
+  /* 上传区是 <label>，默认行内元素：必须整宽块级化并居中，否则虚线边框/
+     内边距会按行碎裂、缩在面板左上角与卡片边缘重叠、标题文字被遮挡
+     （证件照/压缩/转换/ASCII 共用，桌面与手机同一套规则） */
+  .drop{position:relative;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:4px;width:100%;max-width:100%;min-height:132px;
+    margin:0 auto;box-sizing:border-box;border:2px dashed var(--line-strong);
     border-radius:var(--r-in);padding:26px 16px;text-align:center;color:var(--ink-soft);
-    cursor:pointer;background:var(--surface-2);overflow-wrap:break-word;line-height:1.7}
-  .drop strong{color:var(--ink)}
-  .drop input{display:none}
-  @media(max-width:560px){.drop{padding:22px 14px}}
+    cursor:pointer;background:var(--surface-2);overflow-wrap:anywhere;line-height:1.6}
+  .drop-title{display:block;font-size:17px;font-weight:700;color:var(--ink)}
+  .drop-sub{display:block;font-size:14px}
+  .drop input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+  .drop:focus-within{border-color:var(--blue);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
+  @media (hover:hover){.drop:hover{border-color:var(--gold-deep);background:var(--gold-soft)}}
+  @media(max-width:560px){.drop{min-height:118px;padding:22px 14px}}
   .preview-img{max-width:100%;max-height:340px;border-radius:var(--r-in);display:block;margin:16px auto 0;
     outline:1px solid rgba(0,0,0,.1);outline-offset:-1px}
   .swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -665,7 +672,8 @@
 <div class="panel" id="panel-idphoto">
   <label class="drop" id="idDrop">
     <input type="file" id="idFile" accept="image/*" />
-    <strong>点击选择照片</strong><br>照片只在本地处理，不会上传
+    <span class="drop-title">点击选择照片</span>
+    <span class="drop-sub">照片只在本地处理，不会上传</span>
   </label>
   <div id="idWork" hidden>
     <div class="grid2" style="margin-top:16px">
@@ -700,7 +708,8 @@
 <div class="panel" id="panel-imgcompress">
   <label class="drop">
     <input type="file" id="icFile" accept="image/*" />
-    <strong>点击选择图片</strong><br>在本地压缩，照片不上传
+    <span class="drop-title">点击选择图片</span>
+    <span class="drop-sub">在本地压缩，照片不上传</span>
   </label>
   <div id="icWork" hidden>
     <img class="preview-img" id="icPreview" alt="待压缩图片预览" />
@@ -721,7 +730,8 @@
 <div class="panel" id="panel-imgconvert">
   <label class="drop">
     <input type="file" id="ivFile" accept="image/*" />
-    <strong>点击选择图片</strong><br>支持 PNG / JPG / WebP 互转，本地处理
+    <span class="drop-title">点击选择图片</span>
+    <span class="drop-sub">支持 PNG / JPG / WebP 互转，本地处理</span>
   </label>
   <div id="ivWork" hidden>
     <img class="preview-img" id="ivPreview" alt="待转换图片预览" />
@@ -746,7 +756,8 @@
 <div class="panel" id="panel-ascii">
   <label class="drop">
     <input type="file" id="asFile" accept="image/*" />
-    <strong>点击选择图片</strong><br>把照片变成字符画，本地处理
+    <span class="drop-title">点击选择图片</span>
+    <span class="drop-sub">把照片变成字符画，本地处理</span>
   </label>
   <div id="asWork" hidden>
     <div class="grid2" style="margin-top:16px">
