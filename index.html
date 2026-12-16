@@ -2597,7 +2597,7 @@ function studio(root,id,name){
  compare:'<label>左侧显示第一张，右侧显示第二张<input type="range" min="0" max="100" value="50"></label>',
  quote:'<label>文字内容<textarea maxlength="500" rows="4">每次只改变一个变量，\n再比较两次观察的结果。</textarea></label><label>署名<input maxlength="26" placeholder="选填"></label><label>配色<select><option>深海蓝</option><option>暖白纸</option><option>松石绿</option></select></label>'
  };
- root.innerHTML=(quote?'':'<label class="drop"><input type="file" accept="image/png,image/jpeg,image/webp,image/avif" '+(multi?'multiple':'')+'><span class="drop-title">选择'+(id==='compare'?'两张图片':multi?' 2 到 8 张图片':'一张图片')+'</span><span class="drop-sub">本机处理 · JPG / PNG / WebP / AVIF</span></label>')+
+ root.innerHTML=(quote?'':'<label class="drop"><input type="file" '+(multi?'multiple accept="image/*"':'accept="image/png,image/jpeg,image/webp,image/avif"')+'><span class="drop-title">选择'+(id==='compare'?'两张图片':multi?' 2 到 8 张图片（可一次多选）':'一张图片')+'</span><span class="drop-sub">'+(id==='stitch'?'一次多选 2–8 张，也可逐张添加 · 本机处理':'本机处理 · JPG / PNG / WebP / AVIF')+'</span></label>')+
  '<div class="order"></div><div class="formrow">'+(fields[id]||'')+'</div><p role="status"></p><canvas hidden></canvas><div class="swatches"></div><div class="row-btns" hidden><button class="btn btn-gold">下载 PNG</button><button class="btn btn-line">继续压缩 →</button></div>';
  const find=q=>root.querySelector(q),c=find('canvas'),ctx=c.getContext('2d',{willReadFrequently:id==='palette'}),status=find('[role=status]'),buttons=find('.row-btns'),extras=find('.swatches'),order=find('.order'),controls=find('.formrow'),[a,b,d,e]=controls.querySelectorAll('input,select,textarea');
  let imgs=[],serial=0;
@@ -2712,23 +2712,27 @@ function studio(root,id,name){
  }
  function redraw(){
   order.replaceChildren();if(multi)imgs.forEach((im,i)=>chip(order,(i+1)+' · '+im.label+(i?' ↑':''),()=>{if(i){imgs.splice(i,1);imgs.splice(i-1,0,im);redraw()}}));
+  if(id==='stitch'&&imgs.length)chip(order,'清空重选',()=>{imgs=[];redraw();clear('请选择 2 到 8 张图片，可一次多选。')});
+  if(id==='stitch'&&imgs.length===1){paint();clear('已选 1 张，再选至少 1 张（最多共 8 张）。');return}
   paint();
  }
  if(!quote)find('input[type=file]').onchange=async ev=>{
   const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
-  const seq=++serial;imgs=[];order.replaceChildren();clear('正在读取图片…');
-  if(multi&&(files.length<2||files.length>(id==='compare'?2:8)))return clear(id==='compare'?'请选择两张图片。':'请选择 2 到 8 张图片。');
+  const append=id==='stitch'&&imgs.length>0,total=(append?imgs.length:0)+files.length;
+  if(id==='compare'&&files.length!==2)return clear('请选择两张图片。');
+  if(id==='stitch'&&total>8)return clear('最多共 8 张，已选 '+imgs.length+' 张，请减少本次选择或清空重选。');
+  const seq=++serial;const previous=append?imgs:[];if(!append){imgs=[];order.replaceChildren()}clear('正在读取图片…');
   try{
-   const batch=[];let pixels=0;
+   const batch=[...previous];let pixels=batch.reduce((sum,im)=>sum+im.width*im.height,0);
    for(const file of files){
     const im=new Image(),url=URL.createObjectURL(file);im.label=file.name;
     try{im.src=url;await im.decode()}finally{URL.revokeObjectURL(url)}
     if(seq!==serial)return;
-    if((pixels+=im.width*im.height)>48000000)return clear('所选照片总像素过高，请先缩小图片。');
+    if((pixels+=im.width*im.height)>48000000){if(previous.length)redraw();status.textContent='所选照片总像素过高，请先缩小图片。';return}
     batch.push(im);
    }
    imgs=batch;redraw();
-  }catch{if(seq===serial)clear('无法读取图片，请换用 JPG 或 PNG。')}
+  }catch{if(seq===serial){if(previous.length)redraw();status.textContent='无法读取图片，请换用 JPG 或 PNG。'}}
  };
  if(!quote){
   const drop=find('.drop'),input=find('input[type=file]');
