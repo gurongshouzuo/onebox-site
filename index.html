@@ -2548,7 +2548,7 @@ INIT.game2048 = function(){
 // Local canvas tools. Only initialize panels when opened.
 const studioTools=[
  ['stitch','长图拼接','横向或纵向拼接 2 至 8 张照片，调整顺序和间距。','<path d="M3 4h18v7H3zM3 14h18v6H3z"/>'],
- ['tiles','九宫格切图','按行列分割图片，选择任意一格保存。','<path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/>'],
+ ['tiles','九宫格切图','按行列分割图片，一键打包下载全部或选择任意一格保存。','<path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/>'],
  ['resize','图片改尺寸','等比缩放报名照、头像或插图，精确指定宽度。','<path d="M3 13V3h10m8 8v10H11M3 3l7 7m11 11-7-7"/>'],
  ['watermark','文字水印','为作品添加署名，支持平铺、调颜色和透明度。','<path d="M6 15h12l2 3H4zM6 21h12M9 15c4-5-5-12 3-12s-1 7 3 12"/>'],
  ['compare','图片对比','选择两张图片，拖动分界线查看前后差异。','<path d="M12 2v20M9 5H3v14h6m6-14h6v14h-6M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/>'],
@@ -2658,12 +2658,53 @@ function studio(root,id,name){
      c.onclick=ev=>{const rect=c.getBoundingClientRect();swatch([...ctx.getImageData((ev.clientX-rect.left)*w/rect.width,(ev.clientY-rect.top)*c.height/rect.height,1,1).data]);extras.lastChild.click()};
     }else if(id==='tiles'){
      const rows=+a.value,cols=+b.value;if(rows>im.height||cols>im.width)return clear('行列数超过了图片尺寸。');
+     const tiles=[];
      for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
       const x=Math.floor(j*w/cols),y=Math.floor(i*c.height/rows),tw=Math.floor((j+1)*w/cols)-x,th=Math.floor((i+1)*c.height/rows)-y;
-      chip(extras,'↓ '+(i+1)+' 行 '+(j+1)+' 列',()=>{const t=document.createElement('canvas');t.width=tw;t.height=th;t.getContext('2d').drawImage(im,x,y,tw,th,0,0,tw,th);t.toBlob(blob=>{if(blob)downloadBlob(blob,'切图-'+(i+1)+'-'+(j+1)+'.png')})});
+      tiles.push({x,y,tw,th,name:'切图-'+(i+1)+'-'+(j+1)+'.png'});
       ctx.lineWidth=Math.max(1,w/300);ctx.strokeStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=ctx.lineWidth;ctx.strokeRect(x,y,tw,th);
      }
-     hint=' · 按行列下载，分割线不会保存';
+     const allBtn=document.createElement('button');allBtn.type='button';allBtn.className='btn btn-gold';
+     allBtn.textContent='⬇ 一键下载全部（'+tiles.length+' 张打包 ZIP）';
+     allBtn.style.cssText='display:block;width:100%;margin:4px 0 14px;padding:14px 18px;font-size:17px;font-weight:700;border-radius:14px';
+     allBtn.onclick=async()=>{
+      allBtn.disabled=true;const oldText=allBtn.textContent;allBtn.textContent='正在打包…';
+      try{
+       const crcTable=[];for(let n=0;n<256;n++){let cc=n;for(let k=0;k<8;k++)cc=cc&1?0xEDB88320^(cc>>>1):cc>>>1;crcTable[n]=cc>>>0}
+       const crc32=buf=>{let crc=0xFFFFFFFF;for(let i=0;i<buf.length;i++)crc=crcTable[(crc^buf[i])&255]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0};
+       const enc=new TextEncoder(),parts=[],central=[];let offset=0;
+       for(const tile of tiles){
+        const t=document.createElement('canvas');t.width=tile.tw;t.height=tile.th;
+        t.getContext('2d').drawImage(im,tile.x,tile.y,tile.tw,tile.th,0,0,tile.tw,tile.th);
+        const blob=await new Promise(r=>t.toBlob(r,'image/png'));if(!blob)throw Error('生成切图失败');
+        const data=new Uint8Array(await blob.arrayBuffer()),name=enc.encode(tile.name),crc=crc32(data);
+        const head=new DataView(new ArrayBuffer(30));
+        head.setUint32(0,0x04034b50,true);head.setUint16(4,20,true);head.setUint16(6,0x0800,true);
+        head.setUint32(14,crc,true);head.setUint32(18,data.length,true);head.setUint32(22,data.length,true);
+        head.setUint16(26,name.length,true);
+        parts.push(new Uint8Array(head.buffer),name,data);
+        const cen=new DataView(new ArrayBuffer(46));
+        cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);cen.setUint16(8,0x0800,true);
+        cen.setUint32(16,crc,true);cen.setUint32(20,data.length,true);cen.setUint32(24,data.length,true);
+        cen.setUint16(28,name.length,true);cen.setUint32(42,offset,true);
+        central.push(new Uint8Array(cen.buffer),name);
+        offset+=30+name.length+data.length;
+       }
+       const cenSize=central.reduce((sum,part)=>sum+part.length,0);
+       const end=new DataView(new ArrayBuffer(22));
+       end.setUint32(0,0x06054b50,true);end.setUint16(8,tiles.length,true);end.setUint16(10,tiles.length,true);
+       end.setUint32(12,cenSize,true);end.setUint32(16,offset,true);
+       downloadBlob(new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:'application/zip'}),'九宫格切图-'+rows+'x'+cols+'.zip');
+       allBtn.textContent='已打包下载 ✓';
+      }catch(err){allBtn.textContent='打包失败，请逐张下载';}
+      setTimeout(()=>{allBtn.disabled=false;allBtn.textContent=oldText},1800);
+     };
+     extras.append(allBtn);
+     tiles.forEach((tile,idx)=>{
+      const i=Math.floor(idx/cols),j=idx%cols;
+      chip(extras,'↓ '+(i+1)+' 行 '+(j+1)+' 列',()=>{const t=document.createElement('canvas');t.width=tile.tw;t.height=tile.th;t.getContext('2d').drawImage(im,tile.x,tile.y,tile.tw,tile.th,0,0,tile.tw,tile.th);t.toBlob(blob=>{if(blob)downloadBlob(blob,tile.name)})});
+     });
+     hint=' · 一键打包 ZIP 或按行列下载，分割线不会保存';
     }
    }
    c.hidden=false;buttons.hidden=['tiles','palette'].includes(id);status.textContent=c.width+' × '+c.height+' px'+hint;
