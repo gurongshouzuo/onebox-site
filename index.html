@@ -465,6 +465,29 @@
     .progress i{transition:none}
   }
 </style>
+
+<style>
+@media screen{
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #2580ed!important;outline-offset:3px;box-shadow:0 0 0 3px white!important}
+:where(button,a,label,select){touch-action:manipulation}
+:where(h2,h3,[id]):target{scroll-margin-top:88px}
+@media(max-width:680px){
+body input:not([type=range],[type=checkbox],[type=radio],[type=file],[type=color]),body textarea,body select{font-size:16px!important}
+:where(button,select,input[type=search]){min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){
+html,body{scroll-behavior:auto!important}
+*,*::before,*::after{transition-duration:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+}
+</style>
+<script>
+function catalogMatch(query,text){
+ const norm=value=>String(value).normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+ const source=norm(text);
+ return query.trim().split(/\s+/).every(term=>source.includes(norm(term)));
+}
+</script>
 </head>
 <body>
 
@@ -489,7 +512,7 @@
     <div class="wrap">
       <p class="eyebrow">UNIVERSITY STUDENT GROWTH LAB TOOLBOX</p>
       <h1>大学生成长实验室 <span class="en">· 工具箱</span></h1>
-      <p class="claim"><strong>打开就能用，不用安装</strong>；登录一次，主站和各子站通用。点开任意工具，直接在网页里干活。</p>
+      <p class="claim">处理图片、统计字数、安排自习。<strong>26 个工具无需登录即可使用</strong>，收藏保存在当前浏览器。</p>
       <form class="hero-search" id="heroSearch">
         <input id="heroQ" type="search" placeholder="搜工具：比如「证件照」「番茄钟」「压缩」" aria-label="搜索工具" />
         <button class="btn btn-gold" type="submit">找工具</button>
@@ -514,7 +537,7 @@
   <main class="wrap">
     <section class="block" id="catalog">
       <div class="sec-head"><span class="sec-no">TOOLBOX</span><h2>工具目录</h2></div>
-      <p class="sec-sub">全部 <strong id="totalNum">26</strong> 个工具都在这里，每一个点开就能直接用。按分类筛选，或输入关键词搜索。</p>
+      <p class="sec-sub">共 <strong id="totalNum">26</strong> 个工具。可组合搜索，如「照片 200KB」。打开工具后点 ☆ 即可收藏。</p>
       <div class="toolbar">
         <div class="trow">
           <input id="q" type="search" placeholder="搜索工具名称或用途…" aria-label="搜索工具" />
@@ -563,7 +586,7 @@
       <div class="ic" id="toolIcon"></div>
       <div>
         <h2 id="toolTitle"></h2>
-        <span class="tag-pill" id="toolCat"></span>
+        <span class="tag-pill" id="toolCat"></span> <button type="button" class="chip" id="starTool" aria-pressed="false">☆ 收藏</button>
       </div>
     </div>
     <p class="tool-desc" id="toolDesc"></p>
@@ -725,12 +748,14 @@
   <div id="icWork" hidden>
     <img class="preview-img" id="icPreview" alt="待压缩图片预览" />
     <div class="grid2" style="margin-top:16px">
-      <div class="field"><label>压缩质量 <span class="mono" id="icQVal">75</span>%</label>
+      <div class="field"><label for="icTarget">文件上限（KB，可选）</label><input type="number" id="icTarget" min="1" step="1" placeholder="如 200，留空手动调节"></div>
+      <div class="field"><label for="icQ">压缩质量（%） <span class="mono" id="icQVal">75</span></label>
         <input type="range" id="icQ" min="10" max="95" value="75" /></div>
       <div class="field"><label for="icMaxW">最大宽度（px，0 = 不限制）</label>
-        <input type="number" id="icMaxW" value="1600" min="0" step="50" /></div>
+        <input type="number" id="icMaxW" value="1600" min="0" step="1" /></div>
     </div>
-    <div class="out" id="icInfo"></div>
+    <p class="hint">输出 JPG，透明区域变为白色。设置上限后会自动调节质量，必要时缩小尺寸。请核对报名要求。</p>
+    <div class="out" id="icInfo" role="status"></div>
     <div class="row-btns">
       <button class="btn btn-gold" id="icDownload" type="button">下载压缩后图片</button>
     </div>
@@ -1189,7 +1214,7 @@ var TOOLS = [
   {id:'prompter', name:'提词器', cat:'效率学习', icon:'mic', hot:1, desc:'拍视频、做汇报时全屏滚动提词，不卡壳。'},
   {id:'wordcount', name:'字数统计', cat:'效率学习', icon:'text', hot:1, desc:'论文作业粘贴即数：汉字、单词、行数、阅读时长。'},
   {id:'idphoto', name:'证件照裁剪', cat:'图片设计', icon:'id', hot:1, desc:'一寸、二寸、护照规格，拖动裁剪导出报名照。'},
-  {id:'imgcompress', name:'图片压缩', cat:'图片设计', icon:'compress', hot:1, desc:'报名系统限 200KB？选图即压，本地完成不上传。'},
+  {id:'imgcompress', name:'图片压缩', cat:'图片设计', icon:'compress', hot:1, desc:'设置目标大小，自动调整 JPEG 质量和尺寸，图片留在本机。'},
   {id:'imgconvert', name:'图片格式转换', cat:'图片设计', icon:'convert', desc:'PNG、JPG、WebP 互转，选图即转。'},
   {id:'ascii', name:'ASCII 字符画', cat:'图片设计', icon:'ascii', desc:'把照片变成字符画，可复制可下载。'},
   {id:'gradient', name:'渐变生成', cat:'图片设计', icon:'gradient', desc:'选两个颜色生成渐变，复制 CSS 或下载壁纸。'},
@@ -1277,20 +1302,32 @@ document.addEventListener('keydown', function(e){
 });
 
 /* ============ 目录 / 筛选 / 路由 ============ */
-var curCat = '全部', curQ = '';
+var curCat='全部',curQ='',stars=[],activeTool='',catalogY=0;
+try{stars=JSON.parse(localStorage.getItem('onebox.stars')||'[]').filter(id=>TOOLS.some(t=>t.id===id))}catch(e){}
+function syncStar(){
+ var saved=stars.includes(activeTool),b=$('starTool');
+ b.textContent=saved?'★ 已收藏':'☆ 收藏';b.setAttribute('aria-pressed',saved);
+ b.classList.toggle('on',saved);
+}
+$('starTool').onclick=function(){
+ stars=stars.includes(activeTool)?stars.filter(x=>x!==activeTool):stars.concat(activeTool);
+ syncStar();renderChips();renderTools();
+ try{localStorage.setItem('onebox.stars',JSON.stringify(stars))}catch(e){this.textContent+='（仅本页）'}
+};
+var aliases={imgcompress:'报名照 照片 缩小 200kb jpg jpeg',idphoto:'报名照 照片 1寸 2寸',pomodoro:'计时器 番茄工作法 自习',wordcount:'字数统计 论文 英文字数',qrcode:'扫码 qr code',todo:'任务 清单'};
 function cardHTML(t){
   return '<button type="button" class="tool-card'+(t.hot?' hot':'')+'" data-open="'+t.id+'">'
     + '<span class="ic">'+icon(t.icon,22)+'</span>'
-    + '<span class="body"><h3>'+t.name+'</h3><p>'+t.desc+'</p>'
+    + '<span class="body"><h3>'+(stars.includes(t.id)?'★ ':'')+t.name+'</h3><p>'+t.desc+'</p>'
     + '<span class="meta"><span class="tag-pill">'+t.cat+'</span>'
     + (t.hot?'<span class="tag-pill" style="background:var(--gold-soft);color:var(--gold-deep)">大学生精选</span>':'')
     + '<span class="go">打开使用 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'
     + '</span></span></button>';
 }
 function renderChips(){
-  var names = ['全部','大学生精选'].concat(CATS);
+  var names = ['全部','我的收藏','大学生精选'].concat(CATS);
   $('chips').innerHTML = names.map(function(n){
-    var count = n==='全部' ? TOOLS.length
+    var count = n==='我的收藏'?stars.length:n==='全部' ? TOOLS.length
       : n==='大学生精选' ? TOOLS.filter(function(t){return t.hot;}).length
       : TOOLS.filter(function(t){return t.cat===n;}).length;
     return '<button type="button" class="chip'+(n==='大学生精选'?' hot':'')+(curCat===n?' on':'')
@@ -1300,13 +1337,15 @@ function renderChips(){
 function renderTools(){
   var q = curQ.trim().toLowerCase();
   var list = TOOLS.filter(function(t){
+    if(curCat==='我的收藏'&&!stars.includes(t.id))return false;
     if(curCat==='大学生精选' && !t.hot) return false;
-    if(curCat!=='全部' && curCat!=='大学生精选' && t.cat!==curCat) return false;
-    if(q && (t.name+t.desc+t.cat).toLowerCase().indexOf(q)===-1) return false;
+    if(curCat!=='我的收藏' && curCat!=='全部' && curCat!=='大学生精选' && t.cat!==curCat) return false;
+    if(!catalogMatch(q,[t.name,t.desc,t.cat,t.id,aliases[t.id]].join(' '))) return false;
     return true;
   });
   $('tools').innerHTML = list.map(cardHTML).join('');
   $('count').textContent = list.length + ' / ' + TOOLS.length + ' 个工具';
+  $('empty').querySelector('p').textContent=curCat==='我的收藏'&&!stars.length?'打开工具，点名称下方的「☆ 收藏」，下次就能在这里找到。':'没有匹配的工具，试试其他关键词或查看全部。';
   $('empty').style.display = list.length ? 'none' : 'block';
   $('tools').style.display = list.length ? '' : 'none';
 }
@@ -1314,14 +1353,14 @@ $('chips').addEventListener('click', function(e){
   var b = e.target.closest('[data-cat]'); if(!b) return;
   curCat = b.getAttribute('data-cat'); renderChips(); renderTools();
 });
-on('q','input', function(e){ curQ = e.target.value; renderTools(); });
+on('q','input', function(e){ curQ = e.target.value; $('heroQ').value=curQ; renderTools(); });
 on('resetFilter','click', function(){
   curCat='全部'; curQ=''; $('q').value=''; $('heroQ').value='';
   renderChips(); renderTools();
 });
 $('heroSearch').addEventListener('submit', function(e){
   e.preventDefault();
-  curQ = $('heroQ').value; $('q').value = curQ; renderTools();
+  curCat='全部'; renderChips(); curQ = $('heroQ').value; $('q').value = curQ; renderTools();
   $('catalog').scrollIntoView({behavior:'smooth'});
 });
 on('heroQ','input', function(e){ curQ = e.target.value; $('q').value = curQ; renderTools(); });
@@ -1329,6 +1368,7 @@ on('heroQ','input', function(e){ curQ = e.target.value; $('q').value = curQ; ren
 var inited = {};
 function openTool(id, push){
   var t = TOOL_MAP[id]; if(!t) return;
+  if(!$('homeView').hidden)catalogY=window.scrollY;activeTool=id;syncStar();
   $('homeView').hidden = true;
   $('toolView').hidden = false;
   $('toolTitle').textContent = t.name;
@@ -1349,7 +1389,7 @@ function goHome(){
   $('homeView').hidden = false;
   document.title = '大学生成长实验室 · 工具箱';
   if(location.hash) history.pushState(null,'',location.pathname+location.search);
-  window.scrollTo(0,0);
+  window.scrollTo({top:catalogY,behavior:'instant'});
 }
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-open]');
@@ -1701,28 +1741,50 @@ function imageTool(fileId, workId, previewId, render){
   return state;
 }
 INIT.imgcompress = function(){
-  var blob = null;
-  function render(st){
-    if(!st.img) return;
-    var maxW = +$('icMaxW').value || 0;
-    var w = st.img.width, h = st.img.height;
-    if(maxW && w > maxW){ h = Math.round(h*maxW/w); w = maxW; }
-    var c = document.createElement('canvas'); c.width = w; c.height = h;
-    var ctx = c.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h);
-    ctx.drawImage(st.img, 0, 0, w, h);
-    c.toBlob(function(b){
-      blob = b;
-      var pct = st.file.size ? Math.round((1-b.size/st.file.size)*100) : 0;
-      $('icInfo').innerHTML = '<p>原图 <strong>'+fmtBytes(st.file.size)+'</strong>（'+st.img.width+'×'+st.img.height+'）'
-        + ' → 压缩后 <strong>'+fmtBytes(b.size)+'</strong>（'+w+'×'+h+'）'
-        + (pct>0 ? '，减小 <strong>'+pct+'%</strong>' : '') + '</p>';
-    }, 'image/jpeg', +$('icQ').value/100);
+ const btn=$('icDownload'),info=$('icInfo'),target=$('icTarget'),max=$('icMaxW'),quality=$('icQ');
+ let blob,job=0,timer,img,file,url;
+ function reset(){job++;clearTimeout(timer);btn.disabled=true;blob=null}
+ function schedule(){
+  reset();quality.disabled=!!target.value;
+  $('icQVal').textContent=quality.disabled?'自动':quality.value;
+  if(!img)return;
+  if(!target.validity.valid||!max.validity.valid){info.textContent='请输入有效的整数，文件上限至少为 1 KB。';return}
+  info.textContent='正在处理…';const id=job;
+  timer=setTimeout(()=>compress(id).catch(()=>{if(id===job)info.textContent='处理失败，请缩小最大宽度后重试。'}),150);
+ }
+ async function compress(id){
+  const limit=Number(target.value)*1024,c=document.createElement('canvas');
+  const scale=Math.min(1,(+max.value||img.width)/img.width,8192/Math.max(img.width,img.height),Math.sqrt(16000000/(img.width*img.height)));
+  let w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+  const encode=q=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(),'image/jpeg',q/100));
+  for(let step=0;step<12;step++){
+   c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+   let lo=limit?35:+quality.value,hi=limit?95:lo,best=null,q=lo;
+   while(lo<=hi){
+    const mid=(lo+hi)>>1,b=await encode(mid);if(job!==id)return;
+    if(!limit||b.size<=limit){best=b;q=mid;lo=mid+1}else hi=mid-1;
+   }
+   if(best){
+    blob=best;btn.disabled=false;
+    info.textContent='原图 '+fmtBytes(file.size)+' → '+fmtBytes(blob.size)+' · '+w+' × '+h+' px · 质量 '+q+'%'+(limit?' · 已达标':'')+(blob.size>=file.size?'（原图更小或相同）':'');
+    return;
+   }
+   w=Math.max(1,Math.floor(w*.72));h=Math.max(1,Math.floor(h*.72));
   }
-  var st = imageTool('icFile','icWork','icPreview', render);
-  on('icQ','input', function(e){ $('icQVal').textContent = e.target.value; render(st); });
-  on('icMaxW','input', function(){ render(st); });
-  on('icDownload','click', function(){ if(blob) downloadBlob(blob, '压缩图片.jpg'); });
+  info.textContent='无法满足上限，请提高目标大小。';
+ }
+ $('icFile').addEventListener('change',async e=>{
+  const next=e.target.files[0];if(!next)return;
+  reset();img=null;file=next;e.target.value='';
+  if(url)URL.revokeObjectURL(url);
+  const src=url=URL.createObjectURL(next),preview=$('icPreview');
+  $('icWork').hidden=false;preview.hidden=true;info.textContent='正在读取…';
+  const im=new Image();im.src=src;
+  try{await im.decode();if(src!==url)return;img=im;preview.src=src;preview.hidden=false;schedule()}
+  catch(e){if(src===url)info.textContent='无法读取图片，请重新选择 JPG、PNG 或 WebP 文件。'}
+ });
+ [max,target,quality].forEach(el=>el.addEventListener('input',schedule));
+ btn.onclick=()=>{if(blob)downloadBlob(blob,'压缩图片.jpg')};
 };
 INIT.imgconvert = function(){
   var blob = null, ext = 'png';
