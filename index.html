@@ -1352,7 +1352,16 @@ document.addEventListener('keydown', function(e){
 
 /* ============ 目录 / 筛选 / 路由 ============ */
 var curCat='全部',curQ='',stars=[],activeTool='',catalogY=0;
-try{stars=JSON.parse(localStorage.getItem('onebox.stars')||'[]').filter(id=>TOOLS.some(t=>t.id===id))}catch(e){}
+function readHistory(key){
+  try{ var v=JSON.parse(localStorage.getItem(key)||'[]');
+    return Array.isArray(v)?v.filter(function(id){return typeof id==='string';}):[];
+  }catch(e){ return []; }
+}
+/* 收藏/最近先原样读入、不按 TOOLS 校验：新工具（studioTools）在脚本后段
+   才注册进 TOOLS，若在此过滤会把新工具的收藏/最近误删（刷新后数量骤减，
+   且之后点收藏/打开工具还会把残缺数组写回 localStorage 造成永久丢失）。
+   校验推迟到全部工具注册完成后，由 pruneHistory() 统一执行。 */
+stars=readHistory('onebox.stars');
 function syncStar(){
  var saved=stars.includes(activeTool),b=$('starTool');
  b.textContent=saved?'★ 已收藏':'☆ 收藏';b.setAttribute('aria-pressed',saved);
@@ -1363,8 +1372,13 @@ $('starTool').onclick=function(){
  syncStar();renderChips();renderTools();
  try{localStorage.setItem('onebox.stars',JSON.stringify(stars))}catch(e){this.textContent+='（仅本页）'}
 };
-let recent=[];
-try{recent=JSON.parse(localStorage.getItem('onebox.recent')||'[]').filter(id=>TOOLS.some(t=>t.id===id))}catch{}
+let recent=readHistory('onebox.recent');
+/* 全部工具（含后段注册的 studioTools）就绪后才校验历史 ID：
+   只剔除真正不存在的工具，并去重、最近使用截断到 8 项。 */
+function pruneHistory(){
+  stars=[...new Set(stars.filter(function(id){return TOOL_MAP[id];}))];
+  recent=[...new Set(recent.filter(function(id){return TOOL_MAP[id];}))].slice(0,8);
+}
 function rememberTool(id){
  recent=[id,...recent.filter(x=>x!==id)].slice(0,8);
  try{localStorage.setItem('onebox.recent',JSON.stringify(recent))}catch{}
@@ -2564,6 +2578,8 @@ for(const [id,name,desc,svg] of studioTools){
  $('panels').appendChild(node);
  INIT[id]=()=>id==='budget'?ledger(node):studio(node,id,name);
 }
+/* 所有工具已注册完毕，此时再校验收藏/最近使用，避免误删新工具记录 */
+pruneHistory();
 function ledger(root){
  root.innerHTML=`<form class="formrow"><label>收支<select><option>支出</option><option>收入</option></select></label><label>金额（元）<input type="number" required min=".01" max="99999999" step=".01"></label><label>日期<input type="date" required></label><label>用途<input required maxlength="36" placeholder="如 午餐"></label><button class="btn btn-gold">记一笔</button></form><div class="out" role="status"></div><p>保存在当前浏览器，清除网站数据会丢失，请及时备份。</p><button class="btn btn-line">导出 CSV</button><div class="entries"></div>`;
  const form=root.querySelector('form'),[type,amount,date,note]=form.elements,box=root.querySelector('.entries'),save=root.querySelector('p+button'),key='onebox.cash.v1';
