@@ -1546,7 +1546,7 @@ html body.glass.unified[data-site="shijuan"][data-site] > header:first-of-type n
  html body.glass.unified[data-site="word"][data-site] #cats button{min-height:37px!important;padding:5px 8px!important}
  html body.glass.unified[data-site="word"][data-site] #cats{gap:5px!important}
 }
-</style></head>
+</style><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon192.png"><link rel="stylesheet" href="./ui.css"><script defer src="./app.js"></script></head>
 <body data-site="onebox" class="glass unified light">
 
 <header class="topbar">
@@ -2467,7 +2467,7 @@ $('heroSearch').addEventListener('submit', function(e){
 on('heroQ','input', function(e){ if(curCat!=='全部'){curCat='全部';renderChips()}curQ = e.target.value; $('q').value = curQ; renderTools(); });
 
 var inited = {};
-function openTool(id, push){
+function openTool(id, push){window.dxVisit?.(id);
   var t = TOOL_MAP[id]; if(!t) return;
   if(!$('homeView').hidden)catalogY=window.scrollY;activeTool=id;syncStar();if(recent[0]!==id)rememberTool(id);
   $('homeView').hidden = true;
