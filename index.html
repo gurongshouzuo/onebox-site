@@ -1697,6 +1697,15 @@ body:not(#lg-a):not(#lg-b) *:not(code):not(pre):not(kbd):not(.mono):not(svg):not
     -webkit-backdrop-filter:none;backdrop-filter:none}
   body:not(#lg-a):not(#lg-b) :is(h1,h2,h3,h4,p,li,td,th,label,small,a){color:#000!important;text-shadow:none}
 }
+/* 对比度修复2：切换站点菜单深紫玻璃底白字 */
+body:not(#lg-a):not(#lg-b) #uniMenu{background:linear-gradient(150deg,rgba(52,34,78,.96),rgba(24,16,40,.96))!important;background-color:#241735!important;border:1px solid rgba(255,240,243,.35)!important;color:#FFF7F9!important;box-shadow:0 25px 80px rgba(0,0,0,.55)!important}
+body:not(#lg-a):not(#lg-b) #uniMenu *{color:#FFF7F9!important}
+body:not(#lg-a):not(#lg-b) #uniMenu nav a{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,240,243,.22)!important;color:#FFF7F9!important}
+body:not(#lg-a):not(#lg-b) #uniMenu nav a b{color:#F5B8C9!important;opacity:1!important}
+body:not(#lg-a):not(#lg-b) #uniMenu nav a:is(:hover,[aria-current]){background:linear-gradient(100deg,#C86DD7,#7B6DFF)!important;color:#fff!important}
+body:not(#lg-a):not(#lg-b) #uniMenu nav a:is(:hover,[aria-current]) *{color:#fff!important}
+body:not(#lg-a):not(#lg-b) #uniMenu button{background:rgba(255,255,255,.12)!important;color:#FFF7F9!important}
+
 </style>
 </head>
 <body data-site="onebox" class="glass unified light">
